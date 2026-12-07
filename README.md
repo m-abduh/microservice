@@ -55,7 +55,7 @@ cp .env.example .env
 ```
 4. Jalankan:
 ```bash
-docker compose up --build -d
+docker compose --profile edge up --build -d
 ```
 
 Cek:
@@ -63,9 +63,25 @@ Cek:
 - Gateway: https://api.nexlab.click/health
 
 Catatan produksi:
-- Hanya `caddy` yang expose `80/443`; service lain hanya di network Docker internal.
+- Hanya `caddy` (profile `edge`) yang expose `80/443`; service lain hanya di network Docker internal.
 - `CORS_ORIGIN` dibatasi ke `https://app.nexlab.click`.
 - `JWT_SECRET` wajib diganti nilai acak yang kuat (sama untuk semua service).
+
+## Menjalankan di server yang sudah punya reverse proxy (mis. Coolify)
+Jika port 80/443 sudah dipakai (Coolify/Traefik/Nginx), jangan jalankan Caddy. Pakai override proxy:
+```bash
+cp .env.example .env   # set JWT_SECRET kuat
+docker compose -f docker-compose.yml -f docker-compose.proxy.yml up --build -d
+```
+Ini mengekspos hanya:
+- frontend: `127.0.0.1:8082`
+- api-gateway: `127.0.0.1:3000`
+
+Lalu di reverse proxy yang ada (Coolify), arahkan:
+- `app.nexlab.click` -> `http://127.0.0.1:8082` (atau IP host:8082)
+- `api.nexlab.click` -> `http://127.0.0.1:3000`
+
+Pastikan DNS kedua subdomain ke IP server dan TLS di-handle proxy existing.
 
 ## Menjalankan (Lokal, Docker Compose)
 ```bash

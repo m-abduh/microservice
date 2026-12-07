@@ -1,9 +1,6 @@
 # Local dev override: exposes service ports and runs frontend as Vite dev server.
 # Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 services:
-  caddy:
-    profiles: ["prod"]
-
   api-gateway:
     ports:
       - "3000:3000"

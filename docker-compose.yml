@@ -1,6 +1,9 @@
 services:
+  # Optional built-in edge proxy (use when server does NOT already have a reverse proxy).
+  # Start with: docker compose --profile edge up --build -d
   caddy:
     image: caddy:2-alpine
+    profiles: ["edge"]
     restart: unless-stopped
     ports:
       - "80:80"
