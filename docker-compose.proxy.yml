@@ -1,11 +1,11 @@
 # For servers that already have a reverse proxy (e.g. Coolify/Traefik/Nginx) owning 80/443.
-# Exposes frontend+gateway on localhost ports for the external proxy to route to.
+# Exposes frontend+gateway on host ports for the external proxy to route to.
 # Usage: docker compose -f docker-compose.yml -f docker-compose.proxy.yml up --build -d
 services:
   api-gateway:
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
 
   frontend:
     ports:
-      - "127.0.0.1:8082:80"
+      - "8082:80"

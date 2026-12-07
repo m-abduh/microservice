@@ -73,15 +73,15 @@ Jika port 80/443 sudah dipakai (Coolify/Traefik/Nginx), jangan jalankan Caddy. P
 cp .env.example .env   # set JWT_SECRET kuat
 docker compose -f docker-compose.yml -f docker-compose.proxy.yml up --build -d
 ```
-Ini mengekspos hanya:
-- frontend: `127.0.0.1:8082`
-- api-gateway: `127.0.0.1:3000`
+Ini mengekspos:
+- frontend: `:8082`
+- api-gateway: `:3000`
 
 Lalu di reverse proxy yang ada (Coolify), arahkan:
-- `app.nexlab.click` -> `http://127.0.0.1:8082` (atau IP host:8082)
-- `api.nexlab.click` -> `http://127.0.0.1:3000`
+- `app.nexlab.click` -> `http://<IP-SERVER>:8082`
+- `api.nexlab.click` -> `http://<IP-SERVER>:3000`
 
-Pastikan DNS kedua subdomain ke IP server dan TLS di-handle proxy existing.
+Pastikan DNS kedua subdomain ke IP server dan TLS di-handle proxy existing. Jangan expose 8082/3000 publik di firewall kecuali perlu.
 
 ## Menjalankan (Lokal, Docker Compose)
 ```bash
