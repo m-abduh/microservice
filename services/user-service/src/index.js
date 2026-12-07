@@ -1,15 +1,29 @@
 const express = require('express');
 const cors = require('cors');
+const pinoHttp = require('pino-http');
+const { context, trace } = require('@opentelemetry/api');
 const db = require('./db');
 const { authRequired } = require('./auth');
-const { startGrpcServer } = require('./grpc');
+const logger = require('./logger');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(
+  pinoHttp({
+    logger,
+    customProps() {
+      const span = trace.getSpan(context.active());
+      if (!span) return {};
+      const sc = span.spanContext();
+      return { trace_id: sc.traceId, span_id: sc.spanId };
+    },
+  })
+);
 
 const PORT = process.env.PORT || 3002;
 const GRPC_PORT = process.env.GRPC_PORT || 50052;
+const { startGrpcServer } = require('./grpc');
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'user-service' }));
 
@@ -58,6 +72,6 @@ app.delete('/users/:id', authRequired, (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`user-service REST listening on http://localhost:${PORT}`);
+  logger.info({ port: PORT, grpcPort: GRPC_PORT }, 'user-service REST listening');
   startGrpcServer(GRPC_PORT);
 });

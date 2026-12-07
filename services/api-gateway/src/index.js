@@ -1,10 +1,24 @@
 const express = require('express');
 const cors = require('cors');
+const pinoHttp = require('pino-http');
+const { context, trace } = require('@opentelemetry/api');
+const logger = require('./logger');
 
 const app = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 app.use(cors({ origin: CORS_ORIGIN === '*' ? '*' : CORS_ORIGIN.split(',').map((s) => s.trim()) }));
 app.use(express.json({ limit: '1mb' }));
+app.use(
+  pinoHttp({
+    logger,
+    customProps() {
+      const span = trace.getSpan(context.active());
+      if (!span) return {};
+      const sc = span.spanContext();
+      return { trace_id: sc.traceId, span_id: sc.spanId };
+    },
+  })
+);
 
 const PORT = process.env.PORT || 3000;
 
@@ -42,7 +56,7 @@ function mount(prefix, target, { stripPrefix = false } = {}) {
       res.setHeader('content-type', ct);
       return res.send(text);
     } catch (err) {
-      console.error(`[gateway] ${req.method} ${url} -> ${err.message}`);
+      req.log.error({ err, target, url }, 'gateway proxy error');
       return res.status(502).json({ error: 'Bad gateway', detail: err.message, target });
     }
   });
@@ -64,6 +78,6 @@ app.use((_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`api-gateway listening on http://localhost:${PORT}`);
-  console.log('targets:', targets);
+  logger.info({ port: PORT, targets }, 'api-gateway listening');
 });
+

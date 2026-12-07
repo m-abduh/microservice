@@ -8,4 +8,4 @@ COPY proto ./proto
 ENV PORT=3003
 ENV GRPC_PORT=50053
 EXPOSE 3003 50053
-CMD ["node", "src/index.js"]
+CMD ["node", "-r", "./src/otel.js", "src/index.js"]

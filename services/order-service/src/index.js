@@ -1,12 +1,27 @@
 const express = require('express');
 const cors = require('cors');
+const pinoHttp = require('pino-http');
+const { context, trace } = require('@opentelemetry/api');
 const db = require('./db');
 const { authRequired } = require('./auth');
 const { getUser, getProduct } = require('./grpcClients');
+const logger = require('./logger');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(
+  pinoHttp({
+    logger,
+    customProps() {
+      const span = trace.getSpan(context.active());
+      if (!span) return {};
+      const sc = span.spanContext();
+      return { trace_id: sc.traceId, span_id: sc.spanId };
+    },
+  })
+);
+
 const PORT = process.env.PORT || 3004;
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'order-service' }));
@@ -38,7 +53,7 @@ app.post('/orders', authRequired, async (req, res) => {
     const code = err && err.code;
     // gRPC NOT_FOUND = 5
     if (code === 5) return res.status(400).json({ error: 'Invalid userId or productId (not found)', detail: err.message });
-    console.error('order create error:', err.message);
+    req.log.error({ err }, 'order create failed');
     return res.status(502).json({ error: 'Failed to validate user/product via gRPC', detail: err.message });
   }
 });
@@ -70,4 +85,4 @@ app.delete('/orders/:id', authRequired, (req, res) => {
   res.json({ deleted: true });
 });
 
-app.listen(PORT, () => console.log(`order-service REST listening on http://localhost:${PORT}`));
+app.listen(PORT, () => logger.info({ port: PORT }, 'order-service REST listening'));

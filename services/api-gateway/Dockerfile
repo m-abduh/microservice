@@ -6,4 +6,4 @@ RUN npm install --omit=dev
 COPY services/api-gateway/src ./src
 ENV PORT=3000
 EXPOSE 3000
-CMD ["node", "src/index.js"]
+CMD ["node", "-r", "./src/otel.js", "src/index.js"]

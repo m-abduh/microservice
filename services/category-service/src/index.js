@@ -1,11 +1,26 @@
 const express = require('express');
 const cors = require('cors');
+const pinoHttp = require('pino-http');
+const { context, trace } = require('@opentelemetry/api');
 const db = require('./db');
 const { authRequired } = require('./auth');
+const logger = require('./logger');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(
+  pinoHttp({
+    logger,
+    customProps() {
+      const span = trace.getSpan(context.active());
+      if (!span) return {};
+      const sc = span.spanContext();
+      return { trace_id: sc.traceId, span_id: sc.spanId };
+    },
+  })
+);
+
 const PORT = process.env.PORT || 3005;
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'category-service' }));
@@ -52,4 +67,4 @@ app.delete('/categories/:id', authRequired, (req, res) => {
   res.json({ deleted: true });
 });
 
-app.listen(PORT, () => console.log(`category-service listening on http://localhost:${PORT}`));
+app.listen(PORT, () => logger.info({ port: PORT }, 'category-service listening'));

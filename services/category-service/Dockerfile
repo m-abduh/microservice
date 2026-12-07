@@ -6,4 +6,4 @@ RUN npm install --omit=dev
 COPY services/category-service/src ./src
 ENV PORT=3005
 EXPOSE 3005
-CMD ["node", "src/index.js"]
+CMD ["node", "-r", "./src/otel.js", "src/index.js"]

@@ -7,4 +7,4 @@ COPY services/order-service/src ./src
 COPY proto ./proto
 ENV PORT=3004
 EXPOSE 3004
-CMD ["node", "src/index.js"]
+CMD ["node", "-r", "./src/otel.js", "src/index.js"]

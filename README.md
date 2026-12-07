@@ -105,6 +105,25 @@ npm run dev
 - `AUTH_URL`, `USER_SERVICE_URL`, `PRODUCT_SERVICE_URL`, `ORDER_SERVICE_URL`, `CATEGORY_SERVICE_URL` - URL REST target untuk gateway
 - `PROTO_PATH` / `USER_PROTO_PATH` / `PRODUCT_PROTO_PATH` - override lokasi file `.proto` (opsional)
 
+## Observability (OTel + Prometheus + Loki + Tempo + Grafana)
+
+Stack observability jalan via Docker Compose (`docker-compose.yml`):
+- **Instrumentasi**: OpenTelemetry JS (`@opentelemetry/sdk-node` + auto-instrumentation http/express/grpc) di semua 6 backend service.
+- **Logs**: Pino (JSON) -> Alloy (docker log collector) -> Loki.
+- **Metrics**: Prometheus scrape endpoint metrics tiap service (`:9464/metrics` internal).
+- **Traces**: OTLP HTTP -> Tempo (`:4318` internal).
+- **Visualisasi**: Grafana (datasource + dashboard provisioning).
+
+Akses lokal (default bind ke localhost):
+- Grafana: http://localhost:3006 (user/pass dari `.env`: `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`)
+- Prometheus: http://localhost:9090
+- Loki: http://localhost:3100
+
+Catatan:
+- Di mode proxy (`docker-compose.proxy.yml`) Grafana juga diexpose di host `:3006` (bisa diproxy lewat Coolify, mis. `grafana.nexlab.click`).
+- Trace mencakup hop `api-gateway -> order-service -> user/product-service (gRPC)`.
+- Frontend tidak di-instrument OTel (hanya log container yang dikumpulkan Alloy).
+
 ## Docker
 - Root `docker-compose.yml` membangun semua service (context root) dan menjalankannya dalam satu network.
 - `proto/` di-copy ke image `user/product/order-service` (`/app/proto`), jadi path proto aman di container maupun lokal.
