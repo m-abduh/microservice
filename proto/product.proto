@@ -3,11 +3,34 @@ syntax = "proto3";
 package product;
 
 service ProductService {
+  rpc ListProducts (Empty) returns (ProductList);
   rpc GetProduct (GetProductRequest) returns (ProductResponse);
+  rpc CreateProduct (CreateProductRequest) returns (ProductResponse);
+  rpc UpdateProduct (UpdateProductRequest) returns (ProductResponse);
+  rpc DeleteProduct (GetProductRequest) returns (DeleteResponse);
 }
+
+message Empty {}
 
 message GetProductRequest {
   int32 id = 1;
+}
+
+message CreateProductRequest {
+  string name = 1;
+  double price = 2;
+  int32 stock = 3;
+  int32 category_id = 4;
+  string description = 5;
+}
+
+message UpdateProductRequest {
+  int32 id = 1;
+  string name = 2;
+  double price = 3;
+  int32 stock = 4;
+  int32 category_id = 5;
+  string description = 6;
 }
 
 message ProductResponse {
@@ -18,4 +41,12 @@ message ProductResponse {
   int32 category_id = 5;
   string description = 6;
   string created_at = 7;
+}
+
+message ProductList {
+  repeated ProductResponse products = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
 }

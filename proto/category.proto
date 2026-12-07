@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package category;
+
+service CategoryService {
+  rpc ListCategories (Empty) returns (CategoryList);
+  rpc GetCategory (GetCategoryRequest) returns (CategoryResponse);
+  rpc CreateCategory (CreateCategoryRequest) returns (CategoryResponse);
+  rpc UpdateCategory (UpdateCategoryRequest) returns (CategoryResponse);
+  rpc DeleteCategory (GetCategoryRequest) returns (DeleteResponse);
+}
+
+message Empty {}
+
+message GetCategoryRequest {
+  int32 id = 1;
+}
+
+message CreateCategoryRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message UpdateCategoryRequest {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message CategoryResponse {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  string created_at = 4;
+}
+
+message CategoryList {
+  repeated CategoryResponse categories = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
+}

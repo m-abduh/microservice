@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package order;
+
+service OrderService {
+  rpc ListOrders (Empty) returns (OrderList);
+  rpc GetOrder (GetOrderRequest) returns (OrderResponse);
+  rpc CreateOrder (CreateOrderRequest) returns (OrderResponse);
+  rpc UpdateOrder (UpdateOrderRequest) returns (OrderResponse);
+  rpc DeleteOrder (GetOrderRequest) returns (DeleteResponse);
+}
+
+message Empty {}
+
+message GetOrderRequest {
+  int32 id = 1;
+}
+
+message CreateOrderRequest {
+  int32 user_id = 1;
+  int32 product_id = 2;
+  int32 quantity = 3;
+}
+
+message UpdateOrderRequest {
+  int32 id = 1;
+  int32 quantity = 2;
+  string status = 3;
+}
+
+message OrderResponse {
+  int32 id = 1;
+  int32 user_id = 2;
+  int32 product_id = 3;
+  int32 quantity = 4;
+  double total = 5;
+  string status = 6;
+  string created_at = 7;
+}
+
+message OrderList {
+  repeated OrderResponse orders = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
+}

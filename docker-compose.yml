@@ -26,11 +26,11 @@ services:
     environment:
       PORT: 3000
       CORS_ORIGIN: ${CORS_ORIGIN:-https://app.nexlab.click}
-      AUTH_URL: http://auth-service:3001
-      USER_SERVICE_URL: http://user-service:3002
-      PRODUCT_SERVICE_URL: http://product-service:3003
-      ORDER_SERVICE_URL: http://order-service:3004
-      CATEGORY_SERVICE_URL: http://category-service:3005
+      AUTH_GRPC_URL: auth-service:50051
+      USER_GRPC_URL: user-service:50052
+      PRODUCT_GRPC_URL: product-service:50053
+      ORDER_GRPC_URL: order-service:50054
+      CATEGORY_GRPC_URL: category-service:50055
       OTEL_SERVICE_NAME: api-gateway
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
       METRICS_PORT: 9464
@@ -50,6 +50,7 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3001
+      GRPC_PORT: 50051
       JWT_SECRET: ${JWT_SECRET:-change-me}
       OTEL_SERVICE_NAME: auth-service
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
@@ -97,6 +98,7 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3004
+      GRPC_PORT: 50054
       JWT_SECRET: ${JWT_SECRET:-change-me}
       USER_GRPC_URL: user-service:50052
       PRODUCT_GRPC_URL: product-service:50053
@@ -116,6 +118,7 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3005
+      GRPC_PORT: 50055
       JWT_SECRET: ${JWT_SECRET:-change-me}
       OTEL_SERVICE_NAME: category-service
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318

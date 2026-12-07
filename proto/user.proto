@@ -3,11 +3,32 @@ syntax = "proto3";
 package user;
 
 service UserService {
+  rpc ListUsers (Empty) returns (UserList);
   rpc GetUser (GetUserRequest) returns (UserResponse);
+  rpc CreateUser (CreateUserRequest) returns (UserResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+  rpc DeleteUser (GetUserRequest) returns (DeleteResponse);
 }
+
+message Empty {}
 
 message GetUserRequest {
   int32 id = 1;
+}
+
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  string phone = 3;
+  string address = 4;
+}
+
+message UpdateUserRequest {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  string phone = 4;
+  string address = 5;
 }
 
 message UserResponse {
@@ -17,4 +38,12 @@ message UserResponse {
   string phone = 4;
   string address = 5;
   string created_at = 6;
+}
+
+message UserList {
+  repeated UserResponse users = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
 }
