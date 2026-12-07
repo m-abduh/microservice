@@ -2,12 +2,14 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./db');
 const { authRequired } = require('./auth');
+const { startGrpcServer } = require('./grpc');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3002;
+const GRPC_PORT = process.env.GRPC_PORT || 50052;
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'user-service' }));
 
@@ -55,4 +57,7 @@ app.delete('/users/:id', authRequired, (req, res) => {
   res.json({ deleted: true });
 });
 
-app.listen(PORT, () => console.log(`user-service listening on http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`user-service REST listening on http://localhost:${PORT}`);
+  startGrpcServer(GRPC_PORT);
+});

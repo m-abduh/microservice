@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+.git
+.gitignore
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+frontend/dist
+frontend/.vite
+.env

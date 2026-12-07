@@ -2,19 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./db');
 const { authRequired } = require('./auth');
+const { getUser, getProduct } = require('./grpcClients');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 const PORT = process.env.PORT || 3004;
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL || 'http://localhost:3002';
-const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || 'http://localhost:3003';
-
-async function fetchJson(url, token) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) return null;
-  return res.json();
-}
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'order-service' }));
 
@@ -31,14 +24,10 @@ app.get('/orders/:id', authRequired, (req, res) => {
 app.post('/orders', authRequired, async (req, res) => {
   const { userId, productId, quantity } = req.body || {};
   if (!userId || !productId || !quantity) return res.status(400).json({ error: 'userId, productId, quantity are required' });
-  const token = (req.headers.authorization || '').split(' ')[1];
   try {
-    const [user, product] = await Promise.all([
-      fetchJson(`${USER_SERVICE_URL}/users/${userId}`, token),
-      fetchJson(`${PRODUCT_SERVICE_URL}/products/${productId}`, token)
-    ]);
-    if (!user) return res.status(400).json({ error: 'Invalid userId (not found in user-service)' });
-    if (!product) return res.status(400).json({ error: 'Invalid productId (not found in product-service)' });
+    const [user, product] = await Promise.all([getUser(userId), getProduct(productId)]);
+    if (!user || !user.id) return res.status(400).json({ error: 'Invalid userId (not found in user-service)' });
+    if (!product || !product.id) return res.status(400).json({ error: 'Invalid productId (not found in product-service)' });
     const qty = Number(quantity);
     if (!Number.isFinite(qty) || qty <= 0) return res.status(400).json({ error: 'quantity must be > 0' });
     const total = Number(product.price) * qty;
@@ -46,7 +35,11 @@ app.post('/orders', authRequired, async (req, res) => {
       .run(Number(userId), Number(productId), qty, total, 'pending');
     res.status(201).json(db.prepare('SELECT * FROM orders WHERE id = ?').get(info.lastInsertRowid));
   } catch (err) {
-    return res.status(502).json({ error: 'Failed to validate user/product', detail: err.message });
+    const code = err && err.code;
+    // gRPC NOT_FOUND = 5
+    if (code === 5) return res.status(400).json({ error: 'Invalid userId or productId (not found)', detail: err.message });
+    console.error('order create error:', err.message);
+    return res.status(502).json({ error: 'Failed to validate user/product via gRPC', detail: err.message });
   }
 });
 
@@ -59,10 +52,12 @@ app.put('/orders/:id', authRequired, async (req, res) => {
   if (quantity !== undefined) {
     qty = Number(quantity);
     if (!Number.isFinite(qty) || qty <= 0) return res.status(400).json({ error: 'quantity must be > 0' });
-    const token = (req.headers.authorization || '').split(' ')[1];
-    const product = await fetchJson(`${PRODUCT_SERVICE_URL}/products/${existing.product_id}`, token);
-    if (product) total = Number(product.price) * qty;
-    else total = (existing.total / existing.quantity) * qty;
+    try {
+      const product = await getProduct(existing.product_id);
+      total = Number(product.price) * qty;
+    } catch {
+      total = (existing.total / existing.quantity) * qty;
+    }
   }
   db.prepare('UPDATE orders SET status=?, quantity=?, total=? WHERE id=?')
     .run(status ?? existing.status, qty, total, req.params.id);
@@ -75,4 +70,4 @@ app.delete('/orders/:id', authRequired, (req, res) => {
   res.json({ deleted: true });
 });
 
-app.listen(PORT, () => console.log(`order-service listening on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`order-service REST listening on http://localhost:${PORT}`));

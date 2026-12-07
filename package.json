@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Microservice sederhana 6 service (API Gateway + 5 service) + Svelte frontend",
   "scripts": {
-    "install:all": "npm install --prefix services/api-gateway && npm install --prefix services/auth-service && npm install --prefix services/user-service && npm install --prefix services/product-service && npm install --prefix services/order-service && npm install --prefix services/category-service && npm install --prefix frontend",
+    "install:all": "node scripts/install-all.js",
     "dev:gateway": "npm run dev --prefix services/api-gateway",
     "dev:auth": "npm run dev --prefix services/auth-service",
     "dev:user": "npm run dev --prefix services/user-service",
@@ -16,5 +16,7 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
-  }
+  },
+  "allowScripts": {}
+
 }
