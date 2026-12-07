@@ -1,0 +1,20 @@
+{
+  "name": "microservice-sederhana",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Microservice sederhana 6 service (API Gateway + 5 service) + Svelte frontend",
+  "scripts": {
+    "install:all": "npm install --prefix services/api-gateway && npm install --prefix services/auth-service && npm install --prefix services/user-service && npm install --prefix services/product-service && npm install --prefix services/order-service && npm install --prefix services/category-service && npm install --prefix frontend",
+    "dev:gateway": "npm run dev --prefix services/api-gateway",
+    "dev:auth": "npm run dev --prefix services/auth-service",
+    "dev:user": "npm run dev --prefix services/user-service",
+    "dev:product": "npm run dev --prefix services/product-service",
+    "dev:order": "npm run dev --prefix services/order-service",
+    "dev:category": "npm run dev --prefix services/category-service",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev": "npx concurrently \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:user\" \"npm:dev:product\" \"npm:dev:order\" \"npm:dev:category\" \"npm:dev:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
