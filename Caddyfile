@@ -1,0 +1,11 @@
+{
+  email imuhammadabduh@gmail.com
+}
+
+app.nexlab.click {
+  reverse_proxy frontend:80
+}
+
+api.nexlab.click {
+  reverse_proxy api-gateway:3000
+}

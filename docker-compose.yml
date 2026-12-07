@@ -1,12 +1,28 @@
 services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:-imuhammadabduh@gmail.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - api-gateway
+
   api-gateway:
     build:
       context: .
       dockerfile: services/api-gateway/Dockerfile
-    ports:
-      - "3000:3000"
+    restart: unless-stopped
     environment:
       PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://app.nexlab.click}
       AUTH_URL: http://auth-service:3001
       USER_SERVICE_URL: http://user-service:3002
       PRODUCT_SERVICE_URL: http://product-service:3003
@@ -23,45 +39,39 @@ services:
     build:
       context: .
       dockerfile: services/auth-service/Dockerfile
-    ports:
-      - "3001:3001"
+    restart: unless-stopped
     environment:
       PORT: 3001
-      JWT_SECRET: dev-secret-change-me
+      JWT_SECRET: ${JWT_SECRET:-change-me}
 
   user-service:
     build:
       context: .
       dockerfile: services/user-service/Dockerfile
-    ports:
-      - "3002:3002"
-      - "50052:50052"
+    restart: unless-stopped
     environment:
       PORT: 3002
       GRPC_PORT: 50052
-      JWT_SECRET: dev-secret-change-me
+      JWT_SECRET: ${JWT_SECRET:-change-me}
 
   product-service:
     build:
       context: .
       dockerfile: services/product-service/Dockerfile
-    ports:
-      - "3003:3003"
-      - "50053:50053"
+    restart: unless-stopped
     environment:
       PORT: 3003
       GRPC_PORT: 50053
-      JWT_SECRET: dev-secret-change-me
+      JWT_SECRET: ${JWT_SECRET:-change-me}
 
   order-service:
     build:
       context: .
       dockerfile: services/order-service/Dockerfile
-    ports:
-      - "3004:3004"
+    restart: unless-stopped
     environment:
       PORT: 3004
-      JWT_SECRET: dev-secret-change-me
+      JWT_SECRET: ${JWT_SECRET:-change-me}
       USER_GRPC_URL: user-service:50052
       PRODUCT_GRPC_URL: product-service:50053
     depends_on:
@@ -72,19 +82,21 @@ services:
     build:
       context: .
       dockerfile: services/category-service/Dockerfile
-    ports:
-      - "3005:3005"
+    restart: unless-stopped
     environment:
       PORT: 3005
-      JWT_SECRET: dev-secret-change-me
+      JWT_SECRET: ${JWT_SECRET:-change-me}
 
   frontend:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    ports:
-      - "5173:5173"
-    environment:
-      VITE_API_URL: http://localhost:3000
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://api.nexlab.click}
+    restart: unless-stopped
     depends_on:
       - api-gateway
+
+volumes:
+  caddy_data:
+  caddy_config:

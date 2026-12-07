@@ -43,9 +43,33 @@ npm install
 npm run install:all
 ```
 
-## Menjalankan (Docker Compose)
+## Menjalankan (Production, Docker Compose + domain)
+Domain: `app.nexlab.click` (frontend) dan `api.nexlab.click` (API gateway). TLS otomatis via Caddy/Let's Encrypt.
+
+1. Arahkan DNS A record `app.nexlab.click` dan `api.nexlab.click` ke IP server publik.
+2. Buka port `80` dan `443` di firewall/security group.
+3. Siapkan env:
 ```bash
-docker compose up --build
+cp .env.example .env
+# edit .env: set JWT_SECRET kuat, pastikan CORS_ORIGIN/VITE_API_URL benar
+```
+4. Jalankan:
+```bash
+docker compose up --build -d
+```
+
+Cek:
+- Frontend: https://app.nexlab.click
+- Gateway: https://api.nexlab.click/health
+
+Catatan produksi:
+- Hanya `caddy` yang expose `80/443`; service lain hanya di network Docker internal.
+- `CORS_ORIGIN` dibatasi ke `https://app.nexlab.click`.
+- `JWT_SECRET` wajib diganti nilai acak yang kuat (sama untuk semua service).
+
+## Menjalankan (Lokal, Docker Compose)
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 Frontend: http://localhost:5173  
 API Gateway: http://localhost:3000
@@ -56,7 +80,6 @@ npm install
 npm run install:all
 npm run dev
 ```
-Menjalankan gateway + 5 service + frontend sekaligus (concurrently).
 
 ## Variabel Lingkungan (opsional)
 - `JWT_SECRET` - secret JWT (default `dev-secret-change-me`, **harus sama di semua service**)
