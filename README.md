@@ -43,54 +43,22 @@ npm install
 npm run install:all
 ```
 
-## Menjalankan (Production, Docker Compose + domain)
-Domain: `app.nexlab.click` (frontend) dan `api.nexlab.click` (API gateway). TLS otomatis via Caddy/Let's Encrypt.
-
-1. Arahkan DNS A record `app.nexlab.click` dan `api.nexlab.click` ke IP server publik.
-2. Buka port `80` dan `443` di firewall/security group.
-3. Siapkan env:
+## Menjalankan (Docker Compose)
 ```bash
-cp .env.example .env
-# edit .env: set JWT_SECRET kuat, pastikan CORS_ORIGIN/VITE_API_URL benar
-```
-4. Jalankan:
-```bash
-docker compose --profile edge up --build -d
+cp .env.example .env   # opsional: set JWT_SECRET
+docker compose up --build -d
 ```
 
-Cek:
-- Frontend: https://app.nexlab.click
-- Gateway: https://api.nexlab.click/health
+Akses:
+- Frontend: http://localhost:8082 (atau `http://<IP-SERVER>:8082`)
+- API Gateway: http://localhost:3000 (atau `http://<IP-SERVER>:3000`)
+- Grafana: http://localhost:3006
 
-Catatan produksi:
-- Hanya `caddy` (profile `edge`) yang expose `80/443`; service lain hanya di network Docker internal.
-- `CORS_ORIGIN` dibatasi ke `https://app.nexlab.click`.
-- `JWT_SECRET` wajib diganti nilai acak yang kuat (sama untuk semua service).
+Catatan:
+- Port `3000/8082/3006` dipublish di `docker-compose.yml` (mode sederhana). Batasi akses via firewall bila server publik.
+- `caddy` opsional (`profiles: ["edge"]`) jika ingin TLS/domain 80/443: `docker compose --profile edge up -d`.
 
-## Menjalankan di server yang sudah punya reverse proxy (mis. Coolify)
-Jika port 80/443 sudah dipakai (Coolify/Traefik/Nginx), jangan jalankan Caddy. Pakai override proxy:
-```bash
-cp .env.example .env   # set JWT_SECRET kuat
-docker compose -f docker-compose.yml -f docker-compose.proxy.yml up --build -d
-```
-Ini mengekspos:
-- frontend: `:8082`
-- api-gateway: `:3000`
-
-Lalu di reverse proxy yang ada (Coolify), arahkan:
-- `app.nexlab.click` -> `http://<IP-SERVER>:8082`
-- `api.nexlab.click` -> `http://<IP-SERVER>:3000`
-
-Pastikan DNS kedua subdomain ke IP server dan TLS di-handle proxy existing. Jangan expose 8082/3000 publik di firewall kecuali perlu.
-
-## Menjalankan (Lokal, Docker Compose)
-```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-```
-Frontend: http://localhost:5173  
-API Gateway: http://localhost:3000
-
-## Menjalankan (tanpa Docker)
+## Menjalankan (Lokal, tanpa Docker)
 ```bash
 npm install
 npm run install:all
@@ -120,7 +88,7 @@ Akses lokal (default bind ke localhost):
 - Loki: http://localhost:3100
 
 Catatan:
-- Di mode proxy (`docker-compose.proxy.yml`) Grafana juga diexpose di host `:3006` (bisa diproxy lewat Coolify, mis. `grafana.nexlab.click`).
+- Grafana dipublish di host `:3006` (bisa diproxy lewat Coolify/reverse proxy). Prometheus/Loki tetap bind localhost.
 - Trace mencakup hop `api-gateway -> order-service -> user/product-service (gRPC)`.
 - Frontend tidak di-instrument OTel (hanya log container yang dikumpulkan Alloy).
 

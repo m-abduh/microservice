@@ -23,9 +23,11 @@ services:
       context: .
       dockerfile: services/api-gateway/Dockerfile
     restart: unless-stopped
+    ports:
+      - "3000:3000"
     environment:
       PORT: 3000
-      CORS_ORIGIN: ${CORS_ORIGIN:-https://app.nexlab.click}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
       AUTH_GRPC_URL: auth-service:50051
       USER_GRPC_URL: user-service:50052
       PRODUCT_GRPC_URL: product-service:50053
@@ -132,8 +134,10 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-https://api.nexlab.click}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     restart: unless-stopped
+    ports:
+      - "8082:80"
     depends_on:
       - api-gateway
 
@@ -196,7 +200,7 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "127.0.0.1:3006:3000"
+      - "3006:3000"
     depends_on:
       - prometheus
       - loki
