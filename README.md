@@ -45,9 +45,9 @@ npm run install:all
 
 ## Menjalankan (Docker Compose)
 ```bash
-docker compose --env-file .env.example up --build -d
+cp .env.example .env
+docker compose up --build -d
 ```
-(atau salin dulu: `cp .env.example .env` lalu `docker compose up --build -d`)
 
 Akses:
 - Frontend: http://localhost:8082 (atau `http://<IP-SERVER>:8082`)
