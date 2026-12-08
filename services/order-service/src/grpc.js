@@ -42,7 +42,7 @@ async function createOrder(call, callback) {
   const { user_id, product_id, quantity } = call.request || {};
   if (!user_id || !product_id || !quantity) return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'user_id, product_id, quantity are required' });
   try {
-    const [user, product] = await Promise.all([getUser(user_id), getProduct(product_id)]);
+    const [user, product] = await Promise.all([getUser(user_id, call.metadata), getProduct(product_id, call.metadata)]);
     if (!user || !user.id) return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'Invalid user_id (not found in user-service)' });
     if (!product || !product.id) return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'Invalid product_id (not found in product-service)' });
     const qty = Number(quantity);
@@ -70,7 +70,7 @@ async function updateOrder(call, callback) {
     qty = Number(quantity);
     if (!Number.isFinite(qty) || qty <= 0) return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'quantity must be > 0' });
     try {
-      const product = await getProduct(existing.product_id);
+      const product = await getProduct(existing.product_id, call.metadata);
       total = Number(product.price) * qty;
     } catch {
       total = (existing.total / existing.quantity) * qty;

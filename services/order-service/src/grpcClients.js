@@ -25,18 +25,18 @@ const PRODUCT_GRPC_URL = process.env.PRODUCT_GRPC_URL || 'localhost:50053';
 const userClient = new userProto.UserService(USER_GRPC_URL, grpc.credentials.createInsecure());
 const productClient = new productProto.ProductService(PRODUCT_GRPC_URL, grpc.credentials.createInsecure());
 
-function getUser(id) {
+function getUser(id, metadata) {
   return new Promise((resolve, reject) => {
-    userClient.GetUser({ id: Number(id) }, (err, resp) => {
+    userClient.GetUser({ id: Number(id) }, metadata || new grpc.Metadata(), (err, resp) => {
       if (err) return reject(err);
       resolve(resp);
     });
   });
 }
 
-function getProduct(id) {
+function getProduct(id, metadata) {
   return new Promise((resolve, reject) => {
-    productClient.GetProduct({ id: Number(id) }, (err, resp) => {
+    productClient.GetProduct({ id: Number(id) }, metadata || new grpc.Metadata(), (err, resp) => {
       if (err) return reject(err);
       resolve(resp);
     });
