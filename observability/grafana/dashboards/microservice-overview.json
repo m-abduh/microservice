@@ -53,7 +53,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "targets": [
         {
-          "expr": "{project=\"microservice\"}",
+          "expr": "{project=\"microservice\", service=~\"api-gateway|auth-service|user-service|product-service|order-service|category-service\"}",
           "refId": "A"
         }
       ],
