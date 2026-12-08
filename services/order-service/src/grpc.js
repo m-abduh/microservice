@@ -5,6 +5,7 @@ const protoLoader = require('@grpc/proto-loader');
 const db = require('./db');
 const { getUser, getProduct } = require('./grpcClients');
 const { withAuth } = require('./grpcAuth');
+const logger = require('./logger');
 
 const candidates = [
   process.env.PROTO_PATH,
@@ -54,7 +55,7 @@ async function createOrder(call, callback) {
   } catch (err) {
     const code = err && err.code;
     if (code === 5) return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'Invalid user_id or product_id (not found)' });
-    console.error('order create error:', err.message);
+    logger.error({ err, msg: err.message }, 'order create error');
     return callback({ code: grpc.status.UNAVAILABLE, message: `Failed to validate user/product via gRPC: ${err.message}` });
   }
 }
@@ -98,8 +99,8 @@ function startGrpcServer(port) {
     DeleteOrder: withAuth(deleteOrder),
   });
   server.bindAsync(`0.0.0.0:${port}`, grpc.ServerCredentials.createInsecure(), (err) => {
-    if (err) { console.error('gRPC bind error:', err); return; }
-    console.log(`order-service gRPC listening on 0.0.0.0:${port}`);
+    if (err) { logger.error({ err }, 'gRPC bind error'); return; }
+    logger.info({ port }, 'order-service gRPC listening');
   });
 }
 

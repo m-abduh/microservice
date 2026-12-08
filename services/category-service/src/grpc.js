@@ -4,6 +4,7 @@ const grpc = require('@grpc/grpc-js');
 const protoLoader = require('@grpc/proto-loader');
 const db = require('./db');
 const { withAuth } = require('./grpcAuth');
+const logger = require('./logger');
 
 const candidates = [
   process.env.PROTO_PATH,
@@ -81,8 +82,8 @@ function startGrpcServer(port) {
     DeleteCategory: withAuth(deleteCategory),
   });
   server.bindAsync(`0.0.0.0:${port}`, grpc.ServerCredentials.createInsecure(), (err) => {
-    if (err) { console.error('gRPC bind error:', err); return; }
-    console.log(`category-service gRPC listening on 0.0.0.0:${port}`);
+    if (err) { logger.error({ err }, 'gRPC bind error'); return; }
+    logger.info({ port }, 'category-service gRPC listening');
   });
 }
 

@@ -74,10 +74,10 @@ function startGrpcServer(port) {
   server.addService(proto.AuthService.service, { Register: register, Login: login, Verify: verify });
   server.bindAsync(`0.0.0.0:${port}`, grpc.ServerCredentials.createInsecure(), (err) => {
     if (err) {
-      console.error('gRPC bind error:', err);
+      logger.error({ err }, 'gRPC bind error');
       return;
     }
-    console.log(`auth-service gRPC listening on 0.0.0.0:${port}`);
+    logger.info({ port }, 'auth-service gRPC listening');
   });
 }
 
