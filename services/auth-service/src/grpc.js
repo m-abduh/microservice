@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('./db');
 const { JWT_SECRET } = require('./auth');
+const logger = require('./logger');
 
 function resolveProto() {
   const candidates = [
