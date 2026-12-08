@@ -95,9 +95,10 @@ app.get('/products/:id', (req, res) => handle(res, () => unary(productClient, 'G
 app.post('/products', async (req, res) => {
   try {
     const b = req.body || {};
+    if (!b.name || b.price === undefined || b.price === null) return res.status(400).json({ error: 'name and price are required' });
     return res.status(201).json(await unary(productClient, 'CreateProduct', {
       name: b.name || '',
-      price: b.price !== undefined ? Number(b.price) : undefined,
+      price: Number(b.price),
       stock: b.stock !== undefined ? Number(b.stock) : 0,
       category_id: Number(b.categoryId ?? b.category_id ?? 0),
       description: b.description || ''
@@ -144,11 +145,11 @@ app.get('/orders/:id', (req, res) => handle(res, () => unary(orderClient, 'GetOr
 app.post('/orders', async (req, res) => {
   try {
     const b = req.body || {};
-    return res.status(201).json(await unary(orderClient, 'CreateOrder', {
-      user_id: Number(b.userId ?? b.user_id),
-      product_id: Number(b.productId ?? b.product_id),
-      quantity: Number(b.quantity),
-    }, metaFromReq(req)));
+    const user_id = Number(b.userId ?? b.user_id);
+    const product_id = Number(b.productId ?? b.product_id);
+    const quantity = Number(b.quantity);
+    if (!user_id || !product_id || !quantity) return res.status(400).json({ error: 'userId, productId, quantity are required' });
+    return res.status(201).json(await unary(orderClient, 'CreateOrder', { user_id, product_id, quantity }, metaFromReq(req)));
   } catch (err) { const { status, body } = grpcErrorToHttp(err); return res.status(status).json(body); }
 });
 app.put('/orders/:id', (req, res) => handle(res, async () => {
